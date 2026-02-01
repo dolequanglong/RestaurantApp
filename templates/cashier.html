@@ -1,0 +1,131 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Màn hình Thu ngân{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cashier.css') }}">
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-light bg-white border-bottom px-3" style="height: 60px;">
+    <div class="d-flex align-items-center">
+        <button class="btn btn-link text-dark me-2" onclick="toggleSidebar()">
+            <i class="fas fa-bars fa-lg"></i>
+        </button>
+        <span class="h5 mb-0 fw-bold text-success">
+            <i class="fas fa-cash-register me-2"></i>MÀN HÌNH THU NGÂN
+        </span>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <div class="text-muted small me-2">
+            <i class="far fa-clock me-1"></i><span id="clock">00:00:00</span>
+        </div>
+
+        <div class="position-relative">
+            <i class="fas fa-bell fa-lg text-secondary"></i>
+            <span id="queue-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="display: none;">0</span>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid bg-light scrollable-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold m-0">Danh sách chờ thanh toán</h4>
+            <p class="text-muted small m-0">Vui lòng kiểm tra kỹ hóa đơn trước khi thu tiền</p>
+        </div>
+        <button class="btn btn-outline-success btn-sm" onclick="loadQueue()">
+            <i class="fas fa-sync-alt me-1"></i> Làm mới
+        </button>
+    </div>
+
+    <div class="row g-3" id="cashier-board">
+        <div class="col-12 text-center mt-5">
+            <div class="spinner-border text-success" role="status"></div>
+            <p class="text-muted mt-2">Đang kết nối...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="paymentModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold"><i class="fas fa-receipt me-2"></i>THANH TOÁN</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body pb-0">
+                <div id="bill-print-area" class="font-monospace p-2" style="font-size: 0.9rem; background: #fff; color: black;">
+                    <div class="text-center mb-2">
+                        <h5 class="fw-bold mb-0">NHÀ HÀNG DINO</h5>
+                        <small>Đ/c: TP. Hồ Chí Minh</small>
+                    </div>
+                    <div class="border-bottom border-dark mb-2" style="border-style: dashed;"></div>
+
+                    <div class="d-flex justify-content-between"><span>Bàn:</span> <span id="bill-desk" class="fw-bold">...</span></div>
+                    <div class="d-flex justify-content-between"><span>Ngày:</span> <span id="bill-date">...</span></div>
+
+                    <div class="border-bottom border-dark my-2" style="border-style: dashed;"></div>
+                    <table class="table table-borderless table-sm mb-0">
+                        <tbody id="bill-items"></tbody>
+                    </table>
+                    <div class="border-bottom border-dark my-2" style="border-style: dashed;"></div>
+
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Tạm tính:</span>
+                        <span id="bill-subtotal" class="fw-bold">0</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span>Giảm giá (%):</span>
+                        <div class="no-print" style="width: 70px;">
+                            <input type="number" id="input-discount" class="form-control form-control-sm text-end p-0 pe-1" value="0" min="0" max="100" onchange="calculateTotal()">
+                        </div>
+                        <span class="d-none d-print-block" id="print-discount">0%</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>VAT (10%):</span> <span id="bill-vat">0</span>
+                    </div>
+
+                    <div class="border-top border-dark my-1" style="border-style: dashed;"></div>
+
+                    <div class="d-flex justify-content-between fs-4 fw-bold text-danger">
+                        <span>TỔNG CỘNG:</span>
+                        <span id="bill-final">0</span>
+                    </div>
+
+                    <div class="text-center mt-3 fst-italic small">Cảm ơn quý khách!</div>
+                </div>
+
+                <div class="mt-3 pt-3 border-top no-print">
+                    <label class="fw-bold small mb-2 text-muted">HÌNH THỨC THANH TOÁN</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="payMethod" id="mCash" value="CASH" checked>
+                        <label class="btn btn-outline-success" for="mCash"><i class="fas fa-money-bill"></i> Tiền mặt</label>
+                        <input type="radio" class="btn-check" name="payMethod" id="mCard" value="CARD">
+                        <label class="btn btn-outline-primary" for="mCard"><i class="fas fa-credit-card"></i> Thẻ</label>
+                        <input type="radio" class="btn-check" name="payMethod" id="mTrans" value="TRANSFER">
+                        <label class="btn btn-outline-info" for="mTrans"><i class="fas fa-qrcode"></i> CK</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer flex-column border-0">
+                <button class="btn btn-secondary w-100 mb-1" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i> In Tạm Tính
+                </button>
+                <button class="btn btn-success fw-bold w-100 py-2 shadow-sm" onclick="confirmPayment()">
+                    <i class="fas fa-check-circle me-2"></i> THANH TOÁN XONG
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+    <script src="{{ url_for('static', filename='js/cashier.js') }}"></script>
+{% endblock %}

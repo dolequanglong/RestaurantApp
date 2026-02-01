@@ -1,0 +1,35 @@
+{% extends "layout/base.html" %}
+{% block title %}Thông tin cá nhân{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card mx-auto shadow" style="max-width: 500px;">
+        <div class="card-body text-center">
+            <img src="{{ current_user.avatar }}" class="rounded-circle mb-3 border border-3 border-primary" width="120" height="120" style="object-fit: cover;">
+
+            <h3 class="fw-bold">{{ current_user.name }}</h3>
+
+            <p class="text-primary fw-bold text-uppercase mb-4">
+                {% if current_user.user_role.name == 'ADMIN' %} Quản Trị Viên
+                {% elif current_user.user_role.name == 'USER' %} Nhân viên Phục vụ
+                {% elif current_user.user_role.name == 'KITCHEN' %} Đầu bếp
+                {% elif current_user.user_role.name == 'CASHIER' %} Thu ngân
+                {% endif %}
+            </p>
+
+            <div class="text-start border-top pt-3">
+                <div class="mb-2"><strong class="me-2"><i class="fas fa-user-tag text-muted"></i> Tên tài khoản:</strong> {{ current_user.username }}</div>
+                <div class="mb-2"><strong class="me-2"><i class="fas fa-id-card text-muted"></i> ID nhân viên:</strong> #{{ current_user.id }}</div>
+                <div class="mb-2"><strong class="me-2"><i class="fas fa-calendar-alt text-muted"></i> Ngày tham gia:</strong> 01/01/2025</div>
+            </div>
+
+            <button class="btn btn-outline-primary w-100 mt-4" onclick="alert('Tính năng đổi mật khẩu đang bảo trì!')">
+                <i class="fas fa-key me-2"></i> Đổi mật khẩu
+            </button>
+
+            <div class="mt-3">
+                <a href="/" class="btn btn-secondary w-100"><i class="fas fa-arrow-left me-2"></i> Quay lại trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

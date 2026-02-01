@@ -1,0 +1,85 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Lịch sử hóa đơn{% endblock %}
+
+{% block css %}
+<style>
+    .sidebar-header { background: #6c757d; } /* Màu Xám */
+    .sidebar-menu li a:hover { color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-light bg-white border-bottom px-3" style="height: 60px;">
+    <div class="d-flex align-items-center">
+        <button class="btn btn-link text-dark me-2" onclick="toggleSidebar()"><i class="fas fa-bars fa-lg"></i></button>
+        <span class="h5 mb-0 fw-bold text-secondary"><i class="fas fa-history me-2"></i>LỊCH SỬ GIAO DỊCH</span>
+    </div>
+</nav>
+
+<div class="container-fluid p-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold m-0 text-primary">Danh sách hóa đơn gần nhất</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Bàn</th>
+                    <th>Thu ngân</th>
+                    <th>Ngày giờ</th>
+                    <th>Phương thức</th>
+                    <th class="text-end">Tổng tiền</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if receipts and receipts|length > 0 %}
+                {% for r in receipts %}
+                <tr>
+                    <td><span class="fw-bold">#{{ r.id }}</span></td>
+                    <td>
+                        {% if r.desk %}
+                        <span class="fw-bold text-primary">
+                            <i class="fas fa-chair me-1"></i> {{ r.desk.name }}
+                        </span>
+                        {% else %}
+                        <span class="text-muted">Bàn #{{ r.desk_id }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="text-secondary small">{{ r.user.name if r.user else 'Không xác định' }}</span></td>
+
+                    <td>{{ r.updated_date.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td>
+                        {% if r.payment_method %}
+                        {% if r.payment_method.name == 'CASH' %}
+                        <span class="badge bg-success"><i class="fas fa-money-bill me-1"></i> Tiền mặt</span>
+                        {% elif r.payment_method.name == 'CARD' %}
+                        <span class="badge bg-primary"><i class="fas fa-credit-card me-1"></i> Thẻ</span>
+                        {% elif r.payment_method.name == 'TRANSFER' %}
+                        <span class="badge bg-info text-dark"><i class="fas fa-qrcode me-1"></i> Chuyển khoản</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Khác</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="badge bg-secondary">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold text-danger">{{ "{:,.0f}".format(r.total_price) }} đ</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fas fa-history fa-3x mb-3 opacity-50"></i>
+                        <p class="m-0">Chưa có lịch sử giao dịch nào được ghi nhận.</p>
+                    </td>
+                </tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

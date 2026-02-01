@@ -1,0 +1,57 @@
+body { background-color: #f8f9fa; }
+
+.admin-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    text-decoration: none !important;
+    display: block;
+    color: #333;
+}
+
+.admin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    border-color: #6610f2;
+}
+
+.admin-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background-color: #6610f2;
+    transition: width 0.3s;
+}
+
+.admin-card:hover::before { width: 8px; }
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #6610f2;
+    margin-bottom: 0;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.btn-purple {
+    background-color: #6610f2;
+    color: white;
+    border: none;
+}
+.btn-purple:hover {
+    background-color: #520dc2;
+    color: white;
+}

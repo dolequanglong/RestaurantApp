@@ -1,0 +1,405 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Màn hình Phục vụ{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/order.css') }}">
+{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-light bg-white border-bottom px-3" style="height: 60px;">
+    <div class="d-flex align-items-center">
+        <button class="btn btn-link text-dark me-2" onclick="toggleSidebar()">
+            <i class="fas fa-bars fa-lg"></i>
+        </button>
+        <span class="h5 mb-0 fw-bold"><i class="fas fa-user-circle me-2"></i>{{ current_user.name }}</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+            <div class="position-relative"
+                 id="dropdownMenuButton"
+                 data-bs-toggle="dropdown"
+                 aria-expanded="false"
+                 style="cursor: pointer;"
+                 onclick="toggleNotifications()">
+
+                <i class="fas fa-bell fa-lg text-secondary" id="bell-icon"></i>
+
+                <span id="bell-badge"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                      style="display: none; font-size: 0.5rem;">0</span>
+            </div>
+
+            <ul class="dropdown-menu dropdown-menu-end notification-dropdown"
+                aria-labelledby="dropdownMenuButton"
+                id="notification-list">
+                <li><span class="dropdown-item text-muted">Đang tải...</span></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <div class="col-md-3 border-end bg-white scrollable-column pt-3">
+            <form action="/">
+                {% if q %} <input type="hidden" name="kw" value="{{ q }}"> {% endif %}
+                <div class="input-group mb-3">
+                    <button class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i>
+                    </button>
+                    <input type="text" class="form-control border-start-0"
+                           placeholder="Tìm kiếm bàn..."
+                           name="desk_q"
+                           value="{{ desk_q if desk_q else '' }}">
+                </div>
+            </form>
+
+            <div class="btn-group w-100 mb-3" role="group">
+                <a href="/?status=all{% if desk_q %}&desk_q={{ desk_q }}{% endif %}"
+                   class="btn {% if not status or status == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    Tất cả
+                </a>
+
+                <a href="/?status=occupied{% if desk_q %}&desk_q={{ desk_q }}{% endif %}"
+                   class="btn {% if status == 'occupied' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    Có khách
+                </a>
+
+                <a href="/?status=available{% if desk_q %}&desk_q={{ desk_q }}{% endif %}"
+                   class="btn {% if status == 'available' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    Trống
+                </a>
+            </div>
+
+            <h6 class="fw-bold mb-3">Danh sách Bàn</h6>
+
+            <div class="row g-3">
+                {% for table in tables %}
+                <div class="col-6">
+                    <div class="table-card
+                                    {% if table.is_occupied %}table-occupied{% else %}table-empty{% endif %}
+                                    {% if current_table_id == table.id %}table-active{% endif %}"
+                         onclick="selectTable({{ table.id }})">
+                        <i class="fas {% if table.is_occupied %}fa-chair{% else %}fa-border-none{% endif %} mb-1"></i>
+                        <span class="fw-bold">{{ table.name }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if current_table_id %}
+
+        <div class="col-md-6 scrollable-column pt-3 bg-light">
+            <form action="/">
+                <input type="hidden" name="desk_id" value="{{ current_table_id }}">
+                {% if category_id %}
+                <input type="hidden" name="category_id" value="{{ category_id }}">
+                {% endif %}
+
+                <div class="input-group mb-3">
+                    <button type="submit" class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-search text-muted"></i>
+                    </button>
+                    <input type="text" class="form-control border-start-0"
+                           placeholder="Tìm kiếm món ăn..."
+                           name="q"
+                           value="{{ q if q else '' }}">
+                </div>
+            </form>
+
+            <div class="d-flex gap-2 mb-4 overflow-auto pb-2">
+                <a href="/?desk_id={{ current_table_id }}"
+                   class="btn {% if not category_id %}btn-primary{% else %}btn-outline-secondary{% endif %} px-4">Tất
+                    cả</a>
+                {% for cat in categories %}
+                <a href="/?desk_id={{ current_table_id }}&category_id={{ cat.id }}"
+                   class="btn {% if category_id|int == cat.id %}btn-primary{% else %}btn-outline-secondary{% endif %} px-4">{{
+                    cat.name }}</a>
+                {% endfor %}
+            </div>
+
+            <div class="row g-3">
+                {% for product in products %}
+                <div class="col-md-4">
+                    <div class="card product-card h-100">
+                        <div class="product-img-placeholder">
+                            {% if product.image and product.image != 'None' %}
+                            <img src="{{ product.image }}" class="w-100 h-100 object-fit-cover">
+                            {% else %}
+                            <i class="fas fa-utensils fa-2x"></i>
+                            {% endif %}
+                        </div>
+                        <div class="card-body text-center p-2">
+                            <h6 class="card-title fw-bold mb-1">{{ product.name }}</h6>
+                            <p class="card-text text-primary fw-bold">{{ "{:,.0f}".format(product.price) }}đ</p>
+                        </div>
+                        <button class="btn btn-primary btn-add-cart" onclick="addToCart({{ product.id }})">
+                            Thêm món
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if total_pages > 1 %}
+                <div class="mt-4 pb-3">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+
+                            <li class="page-item {% if current_page == 1 %}disabled{% endif %}">
+                                <a class="page-link"
+                                   href="/?page={{ current_page - 1 }}&desk_id={{ current_table_id or '' }}&category_id={{ category_id or '' }}&q={{ q or '' }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            <li class="page-item active">
+                                <span class="page-link">{{ current_page }} / {{ total_pages }}</span>
+                            </li>
+
+                            <li class="page-item {% if current_page == total_pages %}disabled{% endif %}">
+                                <a class="page-link"
+                                   href="/?page={{ current_page + 1 }}&desk_id={{ current_table_id or '' }}&category_id={{ category_id or '' }}&q={{ q or '' }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-md-3 order-panel d-flex flex-column pt-3 px-3">
+
+            <div id="kitchen-alert"
+                 class="alert alert-warning kitchen-alert align-items-center p-2 mb-3 rounded shadow-sm">
+                <i class="fas fa-bell me-2 fa-lg text-warning"></i>
+                <div>
+                    <strong class="d-block" style="font-size: 0.9rem;">Thông báo Bếp</strong>
+                    <span style="font-size: 0.8rem;" id="alert-msg">Món ăn đã sẵn sàng!</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0 text-bold">
+                    {% for t in tables %}
+                    {% if t.id == current_table_id %}
+                    <i class="fas fa-chair me-2"></i>{{ t.name }}
+                    {% endif %}
+                    {% endfor %}
+                </h5>
+
+                <span class="text-muted small">
+                    {% if receipt %}
+                        Mã đơn #<span class="fw-bold text-dark">{{ receipt.id }}</span>
+                    {% else %}
+                        <span class="fst-italic">Chưa tạo đơn</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="mb-3">
+                <button class="btn btn-outline-secondary w-100 btn-sm shadow-sm" onclick="openDeskModal()">
+                    <i class="fas fa-exchange-alt me-2"></i>Chuyển / Gộp Bàn
+                </button>
+            </div>
+            <div class="flex-grow-1 overflow-auto pe-2" style="scrollbar-width: thin;">
+                {% if cart_items %}
+                {% for item in cart_items %}
+                <div class="cart-item py-3 border-bottom cart-item-row"
+                     data-product-id="{{ item.product_id }}"
+                     data-waiting-qty="{{ item.waiting_qty }}"
+                     style="cursor: pointer;"
+                     title="Click 2 lần để thêm ghi chú"
+                     ondblclick="openNoteModal({{ item.product_id }}, '{{ item.name }}', '{{ item.note }}')">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div style="width: 55%;">
+                            <h6 class="fw-bold mb-1 text-truncate">{{ item.name }}</h6>
+                            <div class="text-muted small mb-1">{{ "{:,.0f}".format(item.price) }}đ</div>
+
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                {% if item.done_qty > 0 %}
+                                <span class="badge bg-success"
+                                      style="font-size: 0.6rem;">Hoàn tất {{ item.done_qty }}</span>
+                                {% endif %}
+                                {% if item.cooking_qty > 0 %}
+                                <span class="badge bg-warning text-dark" style="font-size: 0.6rem;">Đang nấu {{ item.cooking_qty }}</span>
+                                {% endif %}
+                                {% if item.pending_qty > 0 %}
+                                <span class="badge bg-danger"
+                                      style="font-size: 0.6rem;">Chờ nấu {{ item.pending_qty }}</span>
+                                {% endif %}
+                                {% if item.waiting_qty > 0 %}
+                                <span class="badge bg-dark"
+                                      style="font-size: 0.6rem;">Chờ gửi {{ item.waiting_qty }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center bg-light rounded-pill border px-1 py-1">
+                            <button title="Không thể hủy món đang nấu"
+                                    class="btn btn-sm btn-link text-decoration-none text-dark p-0 px-2"
+                                    onclick="updateQuantity({{ item.product_id }}, -1)"
+                                    {% if item.waiting_qty== 0 and item.pending_qty== 0 %}
+                                    disabled style="opacity: 0.3; cursor: not-allowed;"
+                                    {% endif %}>
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <span class="fw-bold mx-2" style="min-width: 20px; text-align: center;">{{ item.total_quantity }}</span>
+                            <button class="btn btn-sm btn-link text-decoration-none text-primary p-0 px-2"
+                                    onclick="updateQuantity({{ item.product_id }}, 1)">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center text-muted mt-5 opacity-50">
+                    <i class="fas fa-shopping-basket fa-3x mb-3"></i>
+                    <p>Chưa có món nào</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="border-top pt-3 mt-2 bg-white pb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Tạm tính (Subtotal)</span>
+                    <span>{{ "{:,.0f}".format(total_amount) }} đ</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="fw-bold h5">Tổng cộng</span>
+                    <span class="fw-bold h4 text-primary">{{ "{:,.0f}".format(total_amount) }} đ</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary py-2 fw-bold" onclick="triggerKitchenProcess()">
+                            <i class="fas fa-paper-plane me-2"></i> Gửi cho Bếp
+                        </button>
+
+                        {% if current_user.user_role.name == 'USER' or current_user.user_role.name == 'ADMIN' %}
+                        <button class="btn btn-success py-2 fw-bold" onclick="sendPaymentRequest()">
+                            <i class="fas fa-hand-holding-dollar me-2"></i> Yêu cầu thanh toán
+                        </button>
+                        {% endif %}
+
+                        {% if current_user.user_role.name == 'CASHIER' or current_user.user_role.name == 'ADMIN' %}
+                        <a href="/cashier" class="btn btn-warning text-dark py-2 fw-bold text-decoration-none">
+                            <i class="fas fa-file-invoice-dollar me-2"></i> Thu tiền & In Bill
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="col-md-9 bg-light d-flex flex-column align-items-center justify-content-center text-muted">
+            <i class="fas fa-hand-pointer fa-3x mb-3"></i>
+            <h4>Vui lòng chọn một bàn để bắt đầu</h4>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="modal fade" id="noteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title fw-bold text-white">Ghi chú cho món ăn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="note-product-name" class="fw-bold text-primary"></p>
+                <textarea id="note-input" class="form-control" rows="3"
+                          placeholder="Ví dụ: Ít cay, không hành..."></textarea>
+                <input type="hidden" id="note-product-id">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="saveNote()">Lưu ghi chú</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deskActionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title">Quản lý Bàn:
+                        <span id="modal-desk-name" class="fw-bold text-light"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#switch-tab">
+                            <i class="fas fa-exchange-alt text-primary"></i> Chuyển bàn
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#merge-tab">
+                            <i class="fas fa-object-group text-warning"></i> Gộp bàn
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="switch-tab">
+                        <p class="text-muted small">Chuyển toàn bộ đơn hàng hiện tại sang một bàn <b>TRỐNG</b> khác.</p>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Chọn bàn để chuyển:</label>
+                            <select class="form-select" id="select-switch-target">
+                                <option value="">-- Chọn bàn trống --</option>
+                                {% for table in tables %}
+                                {% if not table.is_occupied %}
+                                    <option value="{{ table.id }}">{{ table.name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button onclick="confirmSwitch()" class="btn btn-primary w-100">
+                            <i class="fas fa-check me-2"></i>Xác nhận Chuyển
+                        </button>
+                    </div>
+
+                    <div class="tab-pane fade" id="merge-tab">
+                        <div class="alert alert-warning py-2 small mb-3">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Lưu ý:</strong> Đơn hàng của bàn này sẽ
+                            được cộng dồn vào bàn bạn chọn. Bàn hiện tại sẽ thành bàn trống.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Chọn bàn để gộp:</label>
+                            <select class="form-select" id="select-merge-target">
+                                <option value="">-- Chọn bàn đang có khách --</option>
+                                {% for t in tables %}
+                                {% if t.is_occupied and t.id != current_table_id|int %}
+                                <option value="{{ t.id }}">{{ t.name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button onclick="confirmMerge()" class="btn btn-warning w-100">
+                            <i class="fas fa-check me-2"></i>Xác nhận Gộp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

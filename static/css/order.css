@@ -1,0 +1,89 @@
+.sidebar-header {
+    background: #0d6efd !important;
+}
+.sidebar-menu li a:hover {
+    color: #0d6efd !important;
+    background: #f8f9fa;
+    padding-left: 25px;
+}
+
+.scrollable-column {
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.table-card {
+    border: 2px solid #333;
+    border-radius: 4px;
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background-color: white;
+}
+.table-card:hover { transform: scale(1.05); }
+
+.table-empty { border-color: #333; color: #333; }
+
+.table-occupied {
+    border-color: #dc3545; color: #dc3545; background-color: #fff5f5;
+    position: relative;
+}
+
+.table-active {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border-color: #0d6efd !important;
+}
+
+.table-occupied.table-active {
+    border-color: white !important;
+    background-color: #0d6efd !important;
+    color: white !important;
+}
+
+.product-card {
+    border: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.product-img-placeholder {
+    height: 120px;
+    background-color: #e9ecef;
+    display: flex; align-items: center; justify-content: center; color: #adb5bd;
+}
+.btn-add-cart { width: 100%; border-radius: 0 0 5px 5px; }
+
+.order-panel {
+    background-color: white;
+    border-left: 1px solid #dee2e6;
+    height: calc(100vh - 60px);
+}
+
+.kitchen-alert {
+    display: none;
+    position: fixed; top: 70px; right: 20px; z-index: 1050;
+    min-width: 300px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.kitchen-alert.show { display: flex; }
+
+@keyframes shake {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(15deg); }
+    50% { transform: rotate(0deg); }
+    75% { transform: rotate(-15deg); }
+    100% { transform: rotate(0deg); }
+}
+.bell-shake {
+    animation: shake 0.5s infinite;
+    color: #dc3545 !important;
+}
+.notification-dropdown {
+    min-width: 300px;
+    max-height: 400px;
+    overflow-y: auto;
+}

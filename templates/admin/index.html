@@ -1,0 +1,113 @@
+{% extends 'admin/master.html' %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-header mb-4">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fas {{ 'fa-exclamation-triangle' if category == 'error' else 'fa-check-circle' }} me-2"></i>
+                    <strong>{{ message }}</strong>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold m-0 text-dark">Tổng quan hoạt động</h4>
+            <p class="text-muted small m-0">Chào mừng trở lại! Hệ thống đang hoạt động ổn định.</p>
+            <p>Hôm nay: <span id="today-date"></span></p>
+        </div>
+        <a href="/" class="btn btn-outline-dark btn-purple shadow-sm">Trang chủ</a>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-xl-3">
+            <a href="/admin/product" class="admin-card p-4">
+                <div class="d-flex flex-column h-100 justify-content-between">
+                    <div>
+                        <div class="stat-label">Món ăn đang bán</div>
+                        <div class="stat-number">{{ stats.products }}</div>
+                    </div>
+                    <div class="mt-3 text-muted small">Nhấn để chỉnh sửa món ăn</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="/admin/category" class="admin-card p-4">
+                <div class="d-flex flex-column h-100 justify-content-between">
+                    <div>
+                        <div class="stat-label">Danh mục thực đơn</div>
+                        <div class="stat-number">{{ stats.categories }}</div>
+                    </div>
+                    <div class="mt-3 text-muted small">Quản lý nhóm món</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="{{ url_for('stats.index') }}" class="admin-card p-4">
+                <div class="d-flex flex-column h-100 justify-content-between">
+                    <div>
+                        <div class="stat-label">Báo cáo doanh thu</div>
+                        </div>
+                    <div class="mt-3 text-muted small">Xem chi tiết</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <a href="/admin/users" class="admin-card p-4">
+                <div class="d-flex flex-column h-100 justify-content-between">
+                    <div>
+                        <div class="stat-label">Người dùng</div>
+                        <div class="stat-number">{{ stats.users }}</div>
+                    </div>
+                    <div class="mt-3 text-muted small">Quản lý tài khoản</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="border-radius: 8px;">
+                <div class="card-header bg-white fw-bold border-bottom">
+                    Hướng dẫn nhanh
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <h6 class="fw-bold text-primary">1. Thêm món mới</h6>
+                            <p class="small text-muted mb-0">Vào mục <strong>Món ăn</strong> > Nhấn <strong>Create</strong>. Điền tên, giá (>0), chọn danh mục và tải ảnh lên.</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h6 class="fw-bold text-primary">2. Xem báo cáo</h6>
+                            <p class="small text-muted mb-0">Vào mục <strong>Báo cáo doanh thu</strong>. Chọn ngày cụ thể hoặc tháng/năm để xem biểu đồ doanh thu và top món bán chạy.</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <h6 class="fw-bold text-primary">3. Quản lý chung</h6>
+                            <p class="small text-muted mb-0">Nhấn <strong>Trang chủ</strong> để quay lại giao diện Order.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('today-date').innerText = new Date().toLocaleDateString('vi-VN');
+</script>
+{% endblock %}

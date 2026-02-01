@@ -1,0 +1,58 @@
+<div class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="mainSidebar">
+    <div class="sidebar-header">
+        <img src="{{ current_user.avatar }}" class="user-avatar" alt="User">
+        <div>
+            <div class="fw-bold">{{ current_user.name }}</div>
+
+            <small class="opacity-75">
+                {% if current_user.user_role.name == 'ADMIN' %} Quản trị Viên
+                {% elif current_user.user_role.name == 'USER' %} Nhân viên Phục vụ
+                {% elif current_user.user_role.name == 'KITCHEN' %} Đầu bếp
+                {% elif current_user.user_role.name == 'CASHIER' %} Thu ngân
+                {% endif %}
+            </small>
+        </div>
+    </div>
+
+    <ul class="sidebar-menu">
+        {% if current_user.user_role.name == 'CASHIER' or current_user.user_role.name == 'ADMIN' or current_user.user_role.name == 'USER' %}
+        <li><a href="/" class="fw-bold"><i class="fas fa-home"></i> Trang chủ</a></li>
+        {% endif %}
+
+        {% if current_user.user_role.name == 'ADMIN' %}
+        <li>
+            <a href="/admin" class="text-primary fw-bold">
+                <i class="fas fa-cogs"></i> Quản trị hệ thống
+            </a>
+        </li>
+        <li>
+            <a href="/admin/stats" class="text-secondary fw-bold">
+                <i class="fas fa-chart-pie"></i> Báo cáo doanh thu
+            </a>
+        </li>
+        {% endif %}
+
+        {% if current_user.user_role.name == 'CASHIER' or current_user.user_role.name == 'ADMIN' %}
+        <li>
+            <a href="/cashier" class="text-success fw-bold">
+                <i class="fas fa-cash-register"></i> Màn hình Thu ngân
+            </a>
+        </li>
+        <li><a href="/history" class="text-secondary fw-bold"><i class="fas fa-history"></i> Lịch sử hóa đơn</a></li>
+        {% endif %}
+
+        {% if current_user.user_role.name == 'KITCHEN' or current_user.user_role.name == 'ADMIN' %}
+        <li>
+            <a href="/kitchen" class="text-warning fw-bold">
+                <i class="fas fa-fire"></i> Màn hình Bếp
+            </a>
+        </li>
+        {% endif %}
+
+        <li><a href="/profile"><i class="fas fa-user"></i> Thông tin cá nhân</a></li>
+        <li><a href="/help"><i class="fas fa-headset"></i> Hỗ trợ kỹ thuật</a></li>
+        <li><a href="/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
+    </ul>
+    {% include 'layout/footer.html' %}
+</div>

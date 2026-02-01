@@ -1,0 +1,252 @@
+{% extends 'admin/master.html' %}
+
+{% block head %}
+<style>
+    /* ============================================================
+       1. CARD STYLING (STYLE CHO CÁC THẺ BÁO CÁO)
+       ============================================================ */
+    .stat-card-header {
+        background-color: white;
+        border-bottom: 2px solid #f0f2f5;
+        padding: 15px 20px;
+        font-weight: 700;
+        color: #4e4e4e;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Thẻ Tổng doanh thu (Nổi bật nhất) */
+    .total-revenue-card {
+        /* Gradient Tím -> Tím nhạt */
+        background: linear-gradient(135deg, #6610f2 0%, #a461d8 100%);
+        color: white;
+        border-radius: 20px
+    }
+
+    /* ============================================================
+       2. RANKING BADGES (HUY HIỆU XẾP HẠNG)
+       Dùng cho Top 3 món bán chạy nhất.
+       ============================================================ */
+    .rank-badge {
+        width: 30px; height: 30px;
+        display: inline-flex;
+        align-items: center; justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    .rank-1 { background-color: #ffd700; color: #fff; box-shadow: 0 2px 5px rgba(255, 215, 0, 0.4); } /* Vàng (Top 1) */
+    .rank-2 { background-color: #c0c0c0; color: #fff; box-shadow: 0 2px 5px rgba(192, 192, 192, 0.4); } /* Bạc (Top 2) */
+    .rank-3 { background-color: #cd7f32; color: #fff; box-shadow: 0 2px 5px rgba(205, 127, 50, 0.4); } /* Đồng (Top 3) */
+    .rank-other { background-color: #f1f3f5; color: #868e96; } /* Các hạng còn lại */
+
+    /* ============================================================
+       3. BUTTONS (NÚT BẤM)
+       ============================================================ */
+    .btn-purple {
+        background-color: #6610f2;
+        color: white;
+        border: none;
+    }
+    .btn-purple:hover {
+        background-color: #520dc2;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-header mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold m-0 text-dark">Báo cáo doanh thu</h4>
+            <p class="text-muted small m-0">Chào mừng trở lại! Mời bạn xem doanh thu.</p>
+            <p>Hôm nay: <span id="today-date"></span></p>
+        </div>
+        <a href="/" class="btn btn-outline-dark btn-purple shadow-sm">Trang chủ</a>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="stat-card p-3">
+                <form class="row g-3 align-items-center" id="filterForm">
+                    <div class="col-auto">
+                        <label class="fw-bold text-secondary small">LỌC THEO NGÀY:</label>
+                    </div>
+                    <div class="col-auto">
+                        <input type="date" name="date" class="form-control" id="dateInput">
+                    </div>
+
+                    <div class="col-auto"><span class="text-dark fw-bold">HOẶC</span></div>
+
+                    <div class="col-auto">
+                        <label class="fw-bold text-secondary small">THÁNG/NĂM:</label>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" name="month" class="form-control" placeholder="Tháng" min="1" max="12" style="width: 90px;">
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" name="year" class="form-control" placeholder="Năm" value="2025" style="width: 100px;">
+                    </div>
+
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-purple px-4 shadow-sm">Xem kết quả</button>
+                        <a href="/admin/stats" class="btn btn-light border ms-2" title="Làm mới">Làm mới</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="stat-card total-revenue-card p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 text-uppercase mb-1">Tổng doanh thu (theo bộ lọc)</h6>
+                    <h2 class="display-4 fw-bold mb-0">{{ "{:,.0f}".format(total) }} <small class="fs-4">VNĐ</small></h2>
+                </div>
+                <div class="text-white-50" style="font-size: 4rem; opacity: 0.3;">
+                    <i class="fas fa-coins"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span>Top Món Bán Chạy</span>
+                    <button class="btn btn-sm btn-light border" onclick="window.print()">Xuất báo cáo</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Hạng</th>
+                                <th>Tên món ăn</th>
+                                <th class="text-end pe-4">Doanh thu</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% if stats %}
+                                {% for s in stats %}
+                                <tr>
+                                    <td class="ps-4">
+                                        {% if loop.index == 1 %} <span class="rank-badge rank-1">1</span>
+                                        {% elif loop.index == 2 %} <span class="rank-badge rank-2">2</span>
+                                        {% elif loop.index == 3 %} <span class="rank-badge rank-3">3</span>
+                                        {% else %} <span class="rank-badge rank-other">{{ loop.index }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold text-dark">{{ s[0] }}</td>
+                                    <td class="text-end pe-4 text-success fw-bold">{{ "{:,.0f}".format(s[1]) }} đ</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-muted">
+                                        <p>Không có dữ liệu trong khoảng thời gian này</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mb-4">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span><i class="fas fa-chart-pie me-2 text-warning"></i>Tỷ lệ doanh thu</span>
+                </div>
+                <div class="card-body p-4 d-flex justify-content-center align-items-center" style="min-height: 500px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.getElementById('today-date').innerText = new Date().toLocaleDateString('vi-VN');
+
+    const dateInput = document.getElementById('dateInput');
+    const monthInput = document.querySelector('input[name="month"]');
+    const yearInput = document.querySelector('input[name="year"]');
+
+    dateInput.addEventListener('change', function() {
+        if(this.value) {
+            monthInput.value = ''; yearInput.value = '';
+            monthInput.disabled = true; yearInput.disabled = true;
+        } else {
+            monthInput.disabled = false; yearInput.disabled = false;
+        }
+    });
+
+    monthInput.addEventListener('input', function() {
+        if(this.value) {
+            dateInput.value = '';
+            dateInput.disabled = true;
+        } else {
+            if(!yearInput.value) dateInput.disabled = false;
+        }
+    });
+
+
+    let labels = [];
+    let data = [];
+
+    {% if stats %}
+        {% for s in stats %}
+            labels.push('{{ s[0] }}');
+            data.push({{ s[1] }});
+        {% endfor %}
+    {% endif %}
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#6610f2',
+                        '#20c997',
+                        '#fd7e14',
+                        '#0d6efd',
+                        '#ffc107',
+                        '#dc3545',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    }
+</script>
+{% endblock %}
